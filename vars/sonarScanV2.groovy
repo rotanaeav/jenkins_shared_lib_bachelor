@@ -7,7 +7,7 @@ def call(Map config = [:]){
     if (!projectKey || !command){
         error "Sonar Scan required Command and Project Key "
     }
-     withSonarQubeEnv(credentialsId: 'SONAR_SC',
+     withSonarQubeEnv(credentialsId: 'SONAR_TOKEN',
          installationName: 'sonar-scanner') {
             sh """
                 ${command}
