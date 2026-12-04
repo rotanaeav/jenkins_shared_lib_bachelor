@@ -1,5 +1,6 @@
 def call(){
-    sh'
-    whoami
-    '
+sh"""
+whoami
+ifconfig.me
+"""
 }
