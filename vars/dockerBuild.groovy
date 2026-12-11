@@ -14,7 +14,7 @@ def call(Map config = [:]){
     if(!fileExists(dockerfile) && template){
 
         //template (spring.Dockerfile, react.Dockerfile)
-        def content = libraryResource("/dev/rotana/docker/${template}")
+        def content = libraryResource("dev/rotana/docker/${template}")
         // create a file inside the workspace 
         writeFile(
             file: dockerfile,
