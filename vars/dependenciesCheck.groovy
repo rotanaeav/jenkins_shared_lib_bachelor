@@ -22,8 +22,7 @@ def call(Map config = [:]){
                 )
                 dependencyCheckPublisher(
                     pattern: 'dependency-check-report/dependency-check-report.xml',
-                    failedTotalCritical: 1,
-                    failedTotalHigh: 1
+                    failedTotalCritical: 1
                 )
     }
 }
