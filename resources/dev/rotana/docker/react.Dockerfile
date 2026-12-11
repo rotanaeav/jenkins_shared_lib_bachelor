@@ -13,7 +13,7 @@ COPY public ./public
 RUN npm run build
 
 # Stage 2: Production
-FROM nginx:alpine
+FROM nginx:alpine-slim
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 
