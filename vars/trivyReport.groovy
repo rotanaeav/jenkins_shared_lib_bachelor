@@ -1,4 +1,3 @@
-
 // vars/trivyReport.groovy
 
 def call(Map config = [:]) {
@@ -14,20 +13,14 @@ def call(Map config = [:]) {
     // Create report directories
     sh 'mkdir -p trivy-templates'
 
-    // Load resources from the shared library
+    // Load self-contained HTML template from the shared library
     writeFile(
         file: 'trivy-templates/html.tpl',
         text: libraryResource('dev/rotana/trivy/html.tpl')
     )
 
-    writeFile(
-        file: 'trivy-report.css',
-        text: libraryResource('dev/rotana/trivy/trivy-report.css')
-    )
-
     echo "Generating Trivy reports for ${image}"
 
-    // Generate JSON and HTML reports
     withEnv([
         "SCAN_IMAGE=${image}",
         "TRIVY_IMAGE=${trivyImage}",
@@ -39,7 +32,6 @@ def call(Map config = [:]) {
                 set +e
 
                 echo "Generating Trivy JSON report..."
-
                 docker run --rm \
                     -v /var/run/docker.sock:/var/run/docker.sock \
                     -v trivy-cache:/root/.cache/ \
@@ -56,21 +48,15 @@ def call(Map config = [:]) {
 
                 SCAN_STATUS=$?
 
-                echo "Generating Trivy HTML report..."
-
+                echo "Converting Trivy JSON to HTML report..."
                 docker run --rm \
-                    -v /var/run/docker.sock:/var/run/docker.sock \
-                    -v trivy-cache:/root/.cache/ \
                     -v "$PWD:/workspace" \
                     -w /workspace \
-                    "$TRIVY_IMAGE" image \
-                    --scanners vuln \
-                    --severity "$TRIVY_SEVERITY" \
-                    --ignore-unfixed \
+                    "$TRIVY_IMAGE" convert \
                     --format template \
                     --template "@/workspace/trivy-templates/html.tpl" \
                     --output trivy-report.html \
-                    "$SCAN_IMAGE"
+                    trivy-report.json
 
                 HTML_STATUS=$?
 
